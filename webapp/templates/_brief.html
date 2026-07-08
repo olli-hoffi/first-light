@@ -1,0 +1,17 @@
+{# The consultation opener: the traveller's brief, mirrored back. All template-rendered
+   from the profile — no model involvement, so nothing here can be invented. #}
+<section class="block brief">
+  <span class="block-num">Your brief, as we read it</span>
+  <p class="brief-line">
+    A {{ brief.party }}{{ "" if brief.party == "family" else " trip" }}, {{ brief.days }} days in {{ brief.month }}{% if brief.first_time %}, first time in Namibia{% endif %}.
+    {% if brief.interests %}Built around {{ brief.interests | join(", ") }}{% if brief.interests | length > 1 %} (in that order){% endif %}.{% endif %}
+  </p>
+  {% if brief.species %}
+  <p class="brief-line">On the wish list: <strong>{{ brief.species | join(" · ") }}</strong>{% if brief.freetext_wishes %}, and you asked about <em>{{ brief.freetext_wishes }}</em> — the honest word on that is in the caveats{% endif %}.</p>
+  {% elif brief.freetext_wishes %}
+  <p class="brief-line">You asked about <em>{{ brief.freetext_wishes }}</em> — the honest word on that is in the caveats.</p>
+  {% endif %}
+  {% if brief.pull %}<p class="brief-quote">"{{ brief.pull }}" — that's the trip this plan is built to deliver.</p>{% endif %}
+  {% if brief.must_have %}<p class="brief-line">Non-negotiable: {{ brief.must_have }}.</p>{% endif %}
+  <p class="brief-line brief-correct">If any of that reads wrong, change the answer and run it again — the plan follows the brief.</p>
+</section>

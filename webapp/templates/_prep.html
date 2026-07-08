@@ -1,0 +1,14 @@
+{# Pre-departure checklist: rule-based from the profile + the actual route
+   (fyn/prep.py). AA-derived facts carry their source; re-verify at booking. #}
+<section class="block prep">
+  <span class="block-num">Before you fly · your checklist, not a generic one</span>
+  <div class="prep-items">
+    {% for item in prep %}
+    <article class="prep-item">
+      <h4>{{ item.title }}</h4>
+      <p>{{ item.body }}</p>
+      <span class="prep-src">{{ item.source }}</span>
+    </article>
+    {% endfor %}
+  </div>
+</section>

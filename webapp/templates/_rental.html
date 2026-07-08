@@ -1,0 +1,18 @@
+{# Rental vehicle section (self-drive/mix only). Curated dataset (fyn/rental.py),
+   never model-generated. Provider list: [verify + affiliate decision — Oliver]. #}
+<section class="block rental">
+  <span class="block-num">Your vehicle · {{ rental.primary.title }}</span>
+  <p class="rental-blurb">{{ rental.primary.blurb }}</p>
+  <ul class="rental-providers">
+    {% for p in rental.primary.providers %}<li><strong>{{ p.name }}</strong> — {{ p.note }}{% if p.url %} · <a class="ext-link" href="{{ p.url }}" target="_blank" rel="noopener">website ↗</a>{% endif %}</li>{% endfor %}
+  </ul>
+  {% if rental.others %}
+  <p class="rental-alt">Also worth knowing:
+    {% for c in rental.others %}<em>{{ c.title }}</em> ({{ c.providers | map(attribute="name") | join(", ") }}){{ " · " if not loop.last }}{% endfor %}
+  </p>
+  {% endif %}
+  <div class="rental-gotchas">
+    <span class="acts-label">Before you sign anything</span>
+    <ul>{% for g in rental.gotchas %}<li>{{ g }}</li>{% endfor %}</ul>
+  </div>
+</section>

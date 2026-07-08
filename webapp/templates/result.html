@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Your Namibia Itinerary{% endblock %}
+
+{% block content %}
+{% if error or not result or not result.itinerary %}
+  <header class="cover">
+    <span class="eyebrow">Hmm</span>
+    <h1>No itinerary <em>this time</em>.</h1>
+    <p class="lede">The model didn't return a usable plan. Try again, or widen the budget so more lodges qualify.</p>
+  </header>
+  {% if error %}<pre class="err">{{ error }}</pre>{% endif %}
+  <div class="actions"><a class="btn btn-outline" href="/">← Start over</a></div>
+
+{% else %}
+  {% if pdf %}
+  {# ---- PDF cover page: brand, title, key facts, and the map as hero ---- #}
+  <section class="pdf-cover">
+    <div class="pdf-brand"><span class="logo-mark">OW</span> Olli's Wildlife · First Light</div>
+    <span class="eyebrow">Your Namibia itinerary</span>
+    <h1 class="pdf-title">{{ result.itinerary.title }}</h1>
+    <p class="lede">{{ result.itinerary.why_this_circuit }}</p>
+    <div class="pdf-facts">
+      <div><span class="pf-n">{{ stops|length }}</span><span class="pf-l">stops</span></div>
+      <div><span class="pf-n">{{ total_nights }}</span><span class="pf-l">nights</span></div>
+      {% if total_km %}<div><span class="pf-n">{{ "{:,}".format(total_km) }}</span><span class="pf-l">km by road</span></div>{% endif %}
+    </div>
+    {% if map_pins %}{% include "_map_figure.html" %}{% endif %}
+  </section>
+  {% else %}
+  <header class="cover">
+    <span class="eyebrow">Your itinerary</span>
+    <h1>{{ result.itinerary.title }}</h1>
+    <p class="lede">{{ result.itinerary.why_this_circuit }}</p>
+  </header>
+  {% endif %}
+
+  {# Running-header title for the PDF (picked up by @page via CSS string-set). #}
+  {% if pdf %}<div class="pdf-runtitle">{{ result.itinerary.title }}</div>{% endif %}
+
+  {% if brief %}{% include "_brief.html" %}{% endif %}
+
+  <section class="block">
+    <span class="block-num">The circuit · {{ total_nights }} nights</span>
+    {% if route %}<p class="route-line">{{ route }}</p>{% endif %}
+    <div class="circuit">
+      {% for stop in result.itinerary.circuit %}
+      <span class="nn-chip"><span class="n">[{{ "%02d"|format(loop.index) }}]</span> {{ stop.area }} · <em>{{ stop.nights }}n</em></span>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if map_pins and not pdf %}
+  <section class="block map-block">
+    <span class="block-num">Where you'll be · the route on the map</span>
+    {% include "_map_figure.html" %}
+  </section>
+  {% endif %}
+
+  {% if gateway %}
+  <section class="block">
+    <span class="block-num">Gateway · {{ gateway.name }}</span>
+    <article class="stop">
+      {% if gateway.description %}<p class="stop-desc">{{ gateway.description }}</p>{% endif %}
+      <p class="stop-why"><span class="why-tag">Why it matters</span> Almost every Namibia trip starts and ends here: land, stock up, get a feel for the country, and give yourself one easy evening before the road.</p>
+      {% if gateway.spec %}<p class="stop-spec">{{ gateway.spec }}</p>{% endif %}
+      {% if gateway.activities %}
+      <div class="stop-acts">
+        <span class="acts-label">Worth your first or last day</span>
+        <ul>{% for a in gateway.activities %}<li>{{ a }}</li>{% endfor %}</ul>
+      </div>
+      {% endif %}
+    </article>
+  </section>
+  {% endif %}
+
+  {% if stops %}
+  <section class="block">
+    <span class="block-num">Your route, stop by stop</span>
+    <div class="stops">
+      {% for s in stops %}
+      <article class="stop" data-stop="{{ loop.index }}">
+        <div class="stop-head"><span class="n">[{{ "%02d"|format(loop.index) }}]</span> {{ s.area }} <em>· {{ s.nights }} {{ 'night' if s.nights == 1 else 'nights' }}</em>{% if s.website %} <a class="ext-link" href="{{ s.website }}" target="_blank" rel="noopener">website ↗</a>{% endif %}</div>
+        {% if s.description %}<p class="stop-desc">{{ s.description }}</p>{% endif %}
+        {% if s.why %}<p class="stop-why"><span class="why-tag">Why here</span> {{ s.why }}</p>{% endif %}
+        {% if s.spec %}<p class="stop-spec">{{ s.spec }}</p>{% endif %}
+        {% for f in s.flags %}<p class="stop-flag">⚠ {{ f }}</p>{% endfor %}
+        {% if s.activities %}
+        <div class="stop-acts">
+          <span class="acts-label">What you can do here</span>
+          <ul>{% for a in s.activities %}<li>{{ a }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="block">
+    <span class="block-num">Day by day · choose by your energy</span>
+    <div class="days">
+      {% for day in days %}
+      <div class="day-card">
+        <div class="dc-row"><span class="n">Day {{ "%02d"|format(day.day) }}</span><span class="area">{{ day.area }}</span></div>
+        {% if day.lodge %}<div class="dc-lodge">{{ day.lodge }}{% if day.lodge_website %} <a class="ext-link" href="{{ day.lodge_website }}" target="_blank" rel="noopener">website ↗</a>{% endif %}{% if day.lodge_reason %} <span class="dc-reason">— {{ day.lodge_reason }}</span>{% endif %}</div>{% endif %}
+        {% if day.options %}<ul class="dc-opts">
+          {% for mood, activity in day.options %}<li><span class="opt-mood">{{ mood }}</span> {{ activity }}</li>{% endfor %}
+        </ul>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if result.itinerary.experiences_to_prebook %}
+  <section class="block">
+    <span class="block-num">Book ahead</span>
+    <ul class="prebook">
+      {% for e in result.itinerary.experiences_to_prebook %}<li>{{ e }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if month_panel %}{% include "_month.html" %}{% endif %}
+  {% if rental %}{% include "_rental.html" %}{% endif %}
+  {% if budget %}{% include "_budget.html" %}{% endif %}
+  {% if prep %}{% include "_prep.html" %}{% endif %}
+
+  <section class="block">
+    <span class="block-num">Honest caveats</span>
+    <div class="caveats">
+      {% for c in result.itinerary.honest_caveats %}<p>{{ c }}</p>{% endfor %}
+    </div>
+  </section>
+
+  {% if result.report %}
+  <section class="block">
+    <span class="block-num">Quality check · the engine grading itself</span>
+    <div class="quality">
+      {% for r in result.report.results %}
+      <div class="q-row {{ 'ok' if r.passed else 'bad' }}">
+        <span class="q-mark">{{ 'PASS' if r.passed else 'CHECK' }}</span>
+        <span class="q-name">{{ r.check }}</span>
+        <span class="q-detail">{{ r.detail }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if not pdf %}
+  <div class="actions">
+    <a class="btn btn-primary" href="/">Plan another trip</a>
+    {% if pdf_token %}<a class="btn btn-outline" href="/plan/pdf?token={{ pdf_token }}">Download PDF</a>{% endif %}
+  </div>
+  {% endif %}
+  <p class="disclaimer">Areas, lodges and experiences are real Knowledge-Vault data. Budget figures are an indicative range, not live prices, and exclude international flights. Running on a local dev model for now; production uses Claude for sharper reasoning.</p>
+{% endif %}
+{% endblock %}
+
+{% block tail %}
+{% if not pdf and map_pins %}<script src="{{ static|default('/static', true) }}/map.js"></script>{% endif %}
+{% endblock %}

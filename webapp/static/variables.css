@@ -1,0 +1,343 @@
+/* ============================================================
+   OLLI'S WILDLIFE — Design System (Modern Field Guide direction)
+   Brand: Namibian wildlife education. Spec-sheet futurist with
+          documentary content. Credibility lives in content; the
+          design is free to be loud.
+   Source of truth: /00-Brand/identity/Brand-Style-Guide.md (May 2026 rev)
+   Tagline: "You Can't Protect What You Don't Understand."
+   ============================================================ */
+
+
+/* ---- COLORS ------------------------------------------------ */
+
+:root {
+  /* Primary brand color */
+  --color-namib-ochre:        #C4792A;  /* Primary. Headlines, CTAs, logo, accents. */
+  --color-namib-ochre-bright: #E89F4D;  /* NEW. Magnetism color. Glow, bloom, hover. Never flat fill. */
+
+  /* Primary dark */
+  --color-deadvlei-black: #1C1710;  /* Backgrounds, body text. Warm — not pure black. */
+  --color-deadvlei-deep:  #0E0B08;  /* NEW. Gradient endpoint. Deeper surfaces. */
+
+  /* Secondary accent */
+  --color-namibian-sky:   #5B87A0;  /* Cool accent. Water, sky contexts only. */
+  --color-sky-bright:     #7BA7C4;  /* NEW. Cool hover variant. */
+
+  /* Warm neutral surface */
+  --color-pale-grass:     #E8DBBF;  /* Primary text on dark; light backgrounds. Replaces white. */
+  --color-pale-dim:       #C9BC9F;  /* Mid-weight text on dark. */
+  --color-gray:           #9E8E7C;  /* Low-weight text / metadata on dark. */
+
+  /* Tertiary dark accent */
+  --color-bush-olive:     #3D4A2E;  /* Dense vegetation, conservation contexts. Sparingly. */
+
+  /* Semantic aliases */
+  --color-brand:          var(--color-namib-ochre);
+  --color-accent-bright:  var(--color-namib-ochre-bright);
+  --color-dark:           var(--color-deadvlei-black);
+  --color-surface:        var(--color-pale-grass);
+  --color-text:           var(--color-deadvlei-black);
+  --color-text-muted:     rgba(28, 23, 16, 0.70);
+  --color-text-subtle:    rgba(28, 23, 16, 0.50);
+
+  /* Surface variants */
+  --color-surface-warm:   #F0E6CE;
+  --color-surface-deep:   #2A2218;  /* Card/divider on dark ground */
+  --color-rule:           rgba(28, 23, 16, 0.18);     /* Hairline on light */
+  --color-rule-reverse:   rgba(232, 219, 191, 0.10);  /* Hairline on dark */
+
+  /* Glow */
+  --glow-ochre:           rgba(232, 159, 77, 0.35);
+  --glow-ochre-soft:      rgba(232, 159, 77, 0.18);
+  --glow-sky:             rgba(123, 167, 196, 0.20);
+
+  /* Glass (floating utility surfaces) */
+  --glass-fill:           rgba(232, 219, 191, 0.04);
+  --glass-fill-strong:    rgba(232, 219, 191, 0.06);
+  --glass-border:         rgba(232, 219, 191, 0.10);
+  --glass-border-active:  var(--color-namib-ochre);
+  --glass-blur:           14px;
+  --glass-blur-light:     8px;
+
+  /* Standard background composition (Brand-Style-Guide §3) */
+  --bg-default:
+    radial-gradient(1200px 800px at 70% 30%, rgba(196,121,42,0.10), transparent 60%),
+    radial-gradient(900px 600px at 20% 90%, rgba(91,135,160,0.06), transparent 60%),
+    linear-gradient(180deg, var(--color-deadvlei-black) 0%, var(--color-deadvlei-deep) 100%);
+}
+
+
+/* ---- TYPOGRAPHY -------------------------------------------- */
+/* Provisional pairing (May 2026). Logic is stable: serif headlines
+   + neutral sans UI + technical mono. Specific faces may be revised. */
+
+:root {
+  /* Font families */
+  --font-headline: 'Playfair Display', Georgia, serif;
+  --font-body:     'Inter', system-ui, -apple-system, sans-serif;        /* was DM Sans */
+  --font-mono:     'JetBrains Mono', ui-monospace, 'SF Mono', monospace; /* was IBM Plex Mono */
+
+  /* Type scale */
+  --text-h1:        clamp(44px, 6vw, 88px);   /* hero scale */
+  --text-h2:        clamp(28px, 4vw, 48px);
+  --text-h3:        clamp(18px, 2.5vw, 24px);
+  --text-body:      clamp(16px, 1.2vw, 18px);
+  --text-caption:   13px;
+  --text-mono:      var(--text-body);
+  --text-data:      12px;
+  --text-pullquote: clamp(18px, 2.5vw, 28px);
+
+  /* Line heights */
+  --leading-heading: 1.05;   /* tightened for hero scale */
+  --leading-body:    1.6;
+  --leading-tight:   1.1;
+
+  /* Font weights */
+  --weight-regular: 400;
+  --weight-medium:  500;
+  --weight-semibold: 600;
+  --weight-bold:    700;
+
+  /* Letter spacing */
+  --tracking-eyebrow: 0.14em;  /* spec-sheet uppercase labels */
+  --tracking-data:    0.06em;
+  --tracking-headline: -0.02em;
+}
+
+
+/* ---- TYPE STYLES (utility classes) ------------------------- */
+
+.t-h1 {
+  font-family: var(--font-headline);
+  font-size: var(--text-h1);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
+  color: var(--color-pale-grass);
+  letter-spacing: var(--tracking-headline);
+}
+
+.t-h2 {
+  font-family: var(--font-headline);
+  font-size: var(--text-h2);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
+  color: var(--color-pale-grass);
+  letter-spacing: -0.01em;
+}
+
+.t-h3 {
+  font-family: var(--font-body);
+  font-size: var(--text-h3);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-heading);
+  color: var(--color-pale-grass);
+}
+
+.t-body {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+  color: var(--color-text);
+}
+
+.t-caption {
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-regular);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.t-pullquote {
+  font-family: var(--font-headline);
+  font-size: var(--text-pullquote);
+  font-style: italic;
+  font-weight: var(--weight-regular);
+  line-height: 1.35;
+  color: var(--color-namib-ochre);
+}
+
+.t-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-namib-ochre);
+}
+
+/* NEW — italic emphasis word with ochre-bright glow.
+   Wrap inside an h1/h2 for the brand signature headline treatment. */
+.t-accent-glow {
+  font-style: italic;
+  color: var(--color-namib-ochre-bright);
+  text-shadow: 0 0 32px var(--glow-ochre);
+}
+
+/* Latin species names — always mono italic */
+.t-species,
+i.species,
+em.species {
+  font-family: var(--font-mono);
+  font-style: italic;
+  font-size: inherit;
+  color: inherit;
+}
+
+.t-data {
+  font-family: var(--font-mono);
+  font-size: var(--text-data);
+  font-weight: var(--weight-regular);
+  color: var(--color-text-subtle);
+  letter-spacing: var(--tracking-data);
+  text-transform: uppercase;
+}
+
+/* NEW — numbered indicator [NN] (spec-sheet aesthetic) */
+.t-index {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-data);
+  color: var(--color-namib-ochre-bright);
+}
+
+
+/* ---- COLOR PAIR CONTEXTS ----------------------------------- */
+
+.bg-brand {
+  background: var(--bg-default);
+  color: var(--color-pale-grass);
+}
+.bg-brand .t-h1,
+.bg-brand .t-h2 {
+  color: var(--color-pale-grass);
+}
+
+.bg-light {
+  background-color: var(--color-pale-grass);
+  color: var(--color-deadvlei-black);
+}
+.bg-light .t-h1,
+.bg-light .t-h2 {
+  color: var(--color-deadvlei-black);
+}
+
+.bg-light .t-accent {
+  color: var(--color-namib-ochre);
+}
+
+.bg-sky {
+  background-color: var(--color-namibian-sky);
+  color: var(--color-deadvlei-black);
+}
+
+.bg-olive {
+  background-color: var(--color-bush-olive);
+  color: var(--color-pale-grass);
+}
+
+
+/* ---- DEPTH & SURFACE (NEW — Brand-Style-Guide §5) ---------- */
+
+/* Floating utility surface — status pills, ghost CTAs, floating cards.
+   Never use on editorial body. */
+.surface-glass {
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border-radius: 12px;
+}
+
+.surface-glass-light {
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(var(--glass-blur-light));
+  -webkit-backdrop-filter: blur(var(--glass-blur-light));
+  border-radius: 8px;
+}
+
+.surface-glass:hover,
+.surface-glass-light:hover {
+  border-color: var(--glass-border-active);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.35), 0 0 24px var(--glow-ochre);
+}
+
+
+/* ---- MOTION (NEW — Brand-Style-Guide §6) ------------------- */
+/* Tokens for the brand's standard motion patterns. Use them — don't
+   reinvent ad-hoc durations and easings. */
+
+:root {
+  --ease-default:    cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out:        cubic-bezier(0, 0, 0.2, 1);
+  --duration-hover:  0.2s;
+  --duration-state:  0.3s;
+  --duration-breath: 6s;
+  --duration-pulse:  1.8s;
+  --duration-float:  8s;
+  --duration-ticker: 60s;
+}
+
+@keyframes bloom-breath {
+  0%, 100% { opacity: 0.85; transform: scale(0.98); }
+  50%      { opacity: 1.00; transform: scale(1.04); }
+}
+
+@keyframes pulse-live {
+  0%, 100% { opacity: 1;   transform: scale(1); }
+  50%      { opacity: 0.4; transform: scale(0.85); }
+}
+
+@keyframes float-gentle {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+.motion-bloom  { animation: bloom-breath var(--duration-breath) ease-in-out infinite; }
+.motion-pulse  { animation: pulse-live var(--duration-pulse) ease-in-out infinite; }
+.motion-float  { animation: float-gentle var(--duration-float) ease-in-out infinite; }
+
+
+/* ---- LOGO CLEAR SPACE -------------------------------------- */
+
+.logo-container {
+  display: inline-block;
+  padding: var(--logo-clear-space, 16px);
+}
+
+
+/* ---- SPACING (reference scale) ----------------------------- */
+
+:root {
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+}
+
+
+/* ---- GLOBAL RESET / BASE ----------------------------------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background: var(--color-pale-grass);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body { font-size: 16px; line-height: var(--leading-body); }
+
+a { color: inherit; text-decoration-color: var(--color-namib-ochre); text-underline-offset: 3px; }

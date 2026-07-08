@@ -1,0 +1,25 @@
+{# The month panel: per-zone climate (indicative), sun times, moon phases.
+   Computed (fyn/monthinfo.py), zero model involvement. #}
+<section class="block monthpanel">
+  <span class="block-num">{{ month_panel.month }}, on one panel</span>
+  <div class="month-grid">
+    {% for z in month_panel.zones %}
+    <div class="month-zone">
+      <span class="mz-name">{{ z.zone }}</span>
+      <span class="mz-temp">{{ z.day_c }}° day · {{ z.night_c }}° night</span>
+      <span class="mz-rain">rain: {{ z.rain }}</span>
+    </div>
+    {% endfor %}
+    <div class="month-zone">
+      <span class="mz-name">light</span>
+      <span class="mz-temp">sunrise {{ month_panel.sun.sunrise }} · sunset {{ month_panel.sun.sunset }}</span>
+      <span class="mz-rain">first light is earlier than you think</span>
+    </div>
+    <div class="month-zone">
+      <span class="mz-name">moon</span>
+      <span class="mz-temp">{% if month_panel.moon.new %}new {{ month_panel.moon.new | join(", ") }}{% endif %}{% if month_panel.moon.full %} · full {{ month_panel.moon.full | join(", ") }}{% endif %}</span>
+      <span class="mz-rain">{{ month_panel.stargazing_note }}</span>
+    </div>
+  </div>
+  <p class="month-note">Temperatures are indicative zone averages, not a forecast.</p>
+</section>

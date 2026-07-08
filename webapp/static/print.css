@@ -1,0 +1,61 @@
+/* First Light — print / PDF. Light, ink-friendly, branded. Loaded only when pdf=True.
+   The on-screen report is light-on-dark; for paper we flip to dark ink on white by
+   re-pointing the brand text tokens, add a cover page, and put a running header/
+   footer on the body pages. The relief map keeps its parchment tone. */
+
+:root {
+  --color-pale-grass: #1C1710;          /* body text -> dark ink */
+  --color-pale-dim:   #5A4E3C;
+  --color-rule-reverse: rgba(28, 23, 16, 0.14);
+  --glass-fill:        transparent;
+  --glass-fill-strong: rgba(28, 23, 16, 0.03);
+  --glass-border:      rgba(28, 23, 16, 0.14);
+}
+
+html, body { background: #fff !important; color: #1C1710; }
+.shell { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+.noise, .top, .status-pill, .actions, .foot { display: none !important; }
+a { color: inherit; text-decoration: none; }
+.ext-link { color: #5B87A0; border: 0; }
+
+/* ---- page furniture: running header + footer on body pages ---- */
+.pdf-runtitle { string-set: runtitle content(); height: 0; overflow: hidden; color: transparent; font-size: 0; }
+@page {
+  size: A4; margin: 20mm 16mm 18mm;
+  @top-left  { content: "Olli's Wildlife · First Light"; font: 8pt "JetBrains Mono", monospace; color: #9E8E7C; }
+  @top-right { content: string(runtitle); font: 8pt "JetBrains Mono", monospace; color: #9E8E7C; }
+  @bottom-center { content: "Page " counter(page); font: 8pt "JetBrains Mono", monospace; color: #9E8E7C; }
+}
+@page cover {        /* the cover carries its own branding — no running furniture */
+  margin: 18mm 16mm;
+  @top-left { content: none; } @top-right { content: none; } @bottom-center { content: none; }
+}
+
+/* Sensible breaks. A whole section may be too tall for one page, so let sections
+   flow and keep only individual cards whole. WeasyPrint can't paginate inside a
+   flex/grid container (children overlap across page breaks), so force the
+   multi-item containers to plain block flow for print and space them with margins. */
+.block { break-inside: auto; page-break-inside: auto; margin-top: 16px; }
+.stops, .days, .quality, .caveats, .prebook { display: block !important; }
+.stop, .day-card, .map-figure, .q-row { break-inside: avoid; box-shadow: none !important; }
+.stop { margin: 0 0 14px; }
+.day-card { margin: 0 0 12px; }
+.caveats p { margin: 0 0 10px; }
+.prebook li { margin: 0 0 6px; }
+
+/* ---- cover page ---- */
+.pdf-cover { page: cover; page-break-after: always; }
+.pdf-brand { display: flex; align-items: center; gap: 8px; font: 600 9pt "JetBrains Mono", monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-namib-ochre); }
+.pdf-brand .logo-mark { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 5px; background: var(--color-namib-ochre); color: #fff; font: 700 9pt "JetBrains Mono", monospace; }
+.pdf-cover .eyebrow { display: block; margin-top: 13mm; font: 9pt "JetBrains Mono", monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #9E8E7C; }
+.pdf-title { font-family: var(--font-headline), Georgia, serif; font-weight: 600; font-size: 30pt; line-height: 1.04; color: #1C1710; margin: 4px 0 8px; }
+.pdf-cover .lede { font-family: var(--font-headline), Georgia, serif; font-style: italic; font-size: 13pt; line-height: 1.4; color: #3D352A; margin: 0 0 8mm; max-width: 150mm; }
+.pdf-facts { display: flex; gap: 16mm; border-top: 1px solid var(--color-rule-reverse); border-bottom: 1px solid var(--color-rule-reverse); padding: 5mm 0; margin-bottom: 6mm; }
+.pdf-facts .pf-n { display: block; font-family: var(--font-headline), Georgia, serif; font-size: 21pt; color: var(--color-namib-ochre); }
+.pdf-facts .pf-l { font: 8pt "JetBrains Mono", monospace; letter-spacing: 0.1em; text-transform: uppercase; color: #9E8E7C; }
+.pdf-cover .map-figure { max-width: 156mm; margin: 0 auto; }
+.pdf-cover .map-stats { margin-top: 4mm; }
+.pdf-cover .map-note { display: none; }   /* keep the cover clean; total km is in the facts strip */
+
+/* on paper there's no hover, so every callout label is shown (placement already de-overlaps them) */
+.map-callout { background: rgba(244, 236, 217, 0.96); }

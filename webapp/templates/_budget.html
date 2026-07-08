@@ -1,0 +1,23 @@
+{# The budget, real: nights × the vault's bed ranges + fuel from actual route km
+   + the one-offs you kept. Per person, EUR. (fyn/costs.py — assumptions flagged there.) #}
+<section class="block budgetblock">
+  <span class="block-num">Budget</span>
+  <p class="budget-note">All figures are estimates from our database, per person. Lodge prices move with the season and the day you book; treat every number here as a planning range and confirm with the providers directly.</p>
+  <table class="budget-table">
+    <tr><th>Stop</th><th>Nights</th><th>Bed range</th></tr>
+    {% for r in budget.rows %}
+    <tr><td>{{ r.area }}</td><td>{{ r.nights }}</td>
+      <td>{% if r.stay_from is not none %}€{{ r.stay_from }} – €{{ r.stay_to }}{% else %}no listed range yet{% endif %}</td></tr>
+    {% endfor %}
+    {% if budget.fuel_eur is not none %}<tr><td>Fuel, your actual route</td><td></td><td>≈ €{{ budget.fuel_eur }}</td></tr>{% endif %}
+    {% for o in budget.one_offs %}<tr><td>{{ o.key | replace("_", " ") }}</td><td></td><td>€{{ o.eur }}</td></tr>{% endfor %}
+    <tr class="budget-total"><td>Total range</td><td></td><td>€{{ budget.total_from }} – €{{ budget.total_to }}{% if budget.budget_eur %} of your €{{ budget.budget_eur }}{% endif %}</td></tr>
+  </table>
+  <p class="budget-verdict budget-{{ budget.verdict }}">
+    {% if budget.verdict == "within" %}Within budget, including the extras you kept.
+    {% elif budget.verdict == "tight" %}Honest answer: it fits at the careful end of the ranges, not the comfortable end.
+    {% elif budget.verdict == "over" %}Honest answer: this plan outruns the stated budget. One lever: drop a one-off, camp two nights, or stretch the dates to a cheaper month.
+    {% else %}No budget given, so this is the cost picture rather than a verdict.{% endif %}
+    {% if budget.unknown_stays %} ({{ budget.unknown_stays }} stop{{ "s" if budget.unknown_stays > 1 }} without a listed bed range yet — the total is incomplete by that much.){% endif %}
+  </p>
+</section>

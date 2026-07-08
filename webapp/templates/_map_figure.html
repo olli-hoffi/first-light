@@ -1,0 +1,40 @@
+{# The route map figure + driving distances. Included by result.html both inline
+   (web) and on the PDF cover, so the markup lives in one place. Expects the map
+   context: map_pins, map_start, callouts, map_route, legs, total_km, estimated. #}
+<figure class="map-figure">
+  <img class="map-img" src="{{ static|default('/static', true) }}/img/namibia-basemap.jpg"
+       alt="Relief map of Namibia showing your route" />
+  <svg class="map-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    {# Presentation attributes (not just the CSS class) so these draw in
+       WeasyPrint's PDF, which ignores external CSS on inline SVG. On the web
+       the CSS classes override them with crisp non-scaling strokes. #}
+    {% for c in callouts %}<line class="leader-line" x1="{{ c.x }}" y1="{{ c.y }}" x2="{{ c.ax }}" y2="{{ c.ay }}" stroke="#8a6a44" stroke-width="0.28" />{% endfor %}
+    {% if map_route %}<polyline class="route-path" points="{{ map_route }}"
+      fill="none" stroke="#C4792A" stroke-width="0.8"
+      stroke-linecap="round" stroke-linejoin="round" />{% endif %}
+  </svg>
+  <div class="map-pins">
+    {% if map_start %}
+    <span class="map-pin map-pin--start" style="left:{{ map_start.x }}%; top:{{ map_start.y }}%"><span class="pin-dot"></span></span>
+    {% endif %}
+    {% for p in map_pins %}
+    <span class="map-pin" data-stop="{{ p.n }}" tabindex="0" style="left:{{ p.x }}%; top:{{ p.y }}%">
+      <span class="pin-dot"><span class="pin-num">{{ "%02d"|format(p.n) }}</span></span>
+    </span>
+    {% endfor %}
+    {% for c in callouts %}
+    <span class="map-callout{{ ' map-callout--hub' if c.key == 'start' else '' }}"{% if c.key != 'start' %} data-stop="{{ c.key }}"{% endif %} style="left:{{ c.cx }}%; top:{{ c.cy }}%">{{ c.text }}</span>
+    {% endfor %}
+  </div>
+</figure>
+{% if legs %}
+<div class="map-stats">
+  <span class="map-total">≈ {{ "{:,}".format(total_km) }} km driving{% if estimated %} (approx.){% endif %}</span>
+  <ul class="map-legs">
+    {% for l in legs %}
+    <li><span class="leg-route">{{ l.from }} → {{ l.to }}</span><span class="leg-km">{{ "{:,}".format(l.km|round|int) }} km</span></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+<p class="map-note">Pins mark each stop; the line is the driving route from {{ map_start.name if map_start else 'Windhoek' }}. Distances are by road{{ ', approximate where routing was unavailable' if estimated else '' }}.</p>

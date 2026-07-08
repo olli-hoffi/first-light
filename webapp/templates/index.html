@@ -1,0 +1,1023 @@
+{% extends "base.html" %}
+
+{% block content %}
+<header class="cover cover-tight">
+  <span class="eyebrow">Field Planner · Namibia</span>
+  <h1>First <em>Light</em>.</h1>
+  <p class="lede">Your Namibia trip, planned from first light to last. A few questions, one at a time, in your language, not safari jargon. Honest answers from a real database, and an honest word mid-way if your wishes start fighting each other.</p>
+</header>
+
+<div class="wizard">
+  <div class="wz-top">
+    <div class="wz-progress"><div class="wz-bar" id="wz-bar"></div></div>
+    <span class="wz-count" id="wz-count">1</span>
+  </div>
+
+  <form class="planner" method="post" action="/plan" onsubmit="showLoading()" autocomplete="off">
+
+    <!-- Q0 · THE OPENER (optional) -->
+    <section class="step" data-step="q0">
+      <h2 class="wz-q">What put Namibia on your list?</h2>
+      <p class="wz-sub">One line, in your own words. Skip it if you'd rather get going.</p>
+      <input class="wz-input" type="text" name="namibia_pull" maxlength="300"
+             placeholder="e.g. a photo of red dunes I can't stop thinking about" />
+    </section>
+
+    <!-- Q1 · DAYS -->
+    <section class="step" data-step="days" hidden>
+      <h2 class="wz-q">How many days do you have?</h2>
+      <p class="wz-sub">Not counting the flights.</p>
+      <input class="wz-input" type="number" name="trip_duration_days" min="1" max="30" value="8" />
+    </section>
+
+    <!-- Q2 · MONTH (no default — choose deliberately) -->
+    <section class="step" data-step="month" hidden>
+      <h2 class="wz-q">When are you travelling?</h2>
+      <p class="wz-sub">The month changes the country: where the game stands, what the roads do, what a bed costs.</p>
+      <select class="wz-input" name="travel_month" id="f-month" required>
+        <option value="" disabled selected>Choose a month…</option>
+        {% for m in months %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+      </select>
+      <p class="month-live" id="month-note" hidden></p>
+    </section>
+
+    <!-- R1 · GREEN SEASON (Nov–Mar only) -->
+    <section class="step step-react" data-step="r1-green" hidden>
+      <h2 class="wz-q">A word about your month.</h2>
+      <p class="wz-sub">That's green season: scattered game, dramatic skies, newborn antelope, migrant birds, half-price beds, and afternoon storms. In the north, January to April can flood roads. None of that is bad. It's just a different trip.</p>
+      <div class="checks">
+        <label class="check"><input type="radio" name="green_dates" value="fixed" checked /> My dates are fixed, plan around them</label>
+        <label class="check"><input type="radio" name="green_dates" value="chose_it" /> I chose green season for exactly those reasons</label>
+        <label class="check"><input type="radio" name="green_dates" value="could_move" /> The dates could move if another month fits better</label>
+      </div>
+    </section>
+
+    <!-- Q3 · PARTY -->
+    <section class="step" data-step="party" hidden>
+      <h2 class="wz-q">Who's travelling?</h2>
+      <select class="wz-input" name="travel_party" id="f-party">
+        {% for value, label in parties %}<option value="{{ value }}"{% if value == "couple" %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </section>
+
+    <!-- Q3a · CHILDREN (family) -->
+    <section class="step" data-step="children" hidden>
+      <h2 class="wz-q">How old are the children?</h2>
+      <p class="wz-sub">Ages decide which lodges, drives and walks honestly work. Comma-separated.</p>
+      <input class="wz-input" type="text" name="children_ages" id="f-ages" placeholder="e.g. 6, 9" />
+    </section>
+
+    <!-- R4 · FAMILY PRACTICALITY (youngest under 8) -->
+    <section class="step step-react" data-step="r4-family" hidden>
+      <h2 class="wz-q">Two practical things with small kids.</h2>
+      <p class="wz-sub">The far north and the Zambezi strip carry seasonal malaria risk; the centre, coast and south are essentially malaria-free.</p>
+      <div class="checks">
+        <label class="check"><input type="checkbox" name="party_notes" value="malaria_free" checked /> Keep our route malaria-free</label>
+      </div>
+      <label class="wz-lbl">How many hours of car seat before mutiny?</label>
+      <select class="wz-input" name="kid_drive_hours">
+        <option value="">No hard limit</option>
+        <option value="3">Up to 3 hours a day</option>
+        <option value="4-5">4 to 5 is fine with stops</option>
+      </select>
+    </section>
+
+    <!-- Q3b · GROUP SIZE -->
+    <section class="step" data-step="group" hidden>
+      <h2 class="wz-q">How many of you?</h2>
+      <input class="wz-input" type="number" name="group_size" min="2" max="40" value="4" />
+    </section>
+
+    <!-- Q3c · COUPLE DYNAMIC (couples) -->
+    <section class="step" data-step="couple" hidden>
+      <h2 class="wz-q">Same kind of traveler, or a negotiation?</h2>
+      <p class="wz-sub">Honest answers get better days: we can plan dawn for one of you and a slow pool morning for the other.</p>
+      <select class="wz-input" name="couple_dynamic">
+        <option value="same" selected>Same wavelength</option>
+        <option value="negotiation">One chases light and wildlife, one chases rest</option>
+        <option value="split_up">We happily split up some days</option>
+      </select>
+    </section>
+
+    <!-- Q3d · SOLO STYLE (solo) -->
+    <section class="step" data-step="solo" hidden>
+      <h2 class="wz-q">Travelling alone: which kind of alone?</h2>
+      <select class="wz-input" name="solo_style">
+        <option value="" selected>No preference</option>
+        <option value="remote_alone">Remote and properly alone is the point</option>
+        <option value="sociable">Camps with people around in the evening</option>
+      </select>
+    </section>
+
+    <!-- Q3e · PLANNING AROUND ANYONE -->
+    <section class="step" data-step="party-notes" hidden>
+      <h2 class="wz-q">Anyone we should plan around?</h2>
+      <p class="wz-sub">Optional. It changes lodge picks and day lengths, quietly.</p>
+      <div class="checks">
+        <label class="check"><input type="checkbox" name="party_notes" value="over_70" /> Someone over 70 along</label>
+        <label class="check"><input type="checkbox" name="party_notes" value="mobility" /> Limited mobility</label>
+        <label class="check"><input type="checkbox" name="party_notes" value="health" /> A health condition worth planning around</label>
+      </div>
+    </section>
+
+    <!-- Q4 · MODE -->
+    <section class="step" data-step="mode" hidden>
+      <h2 class="wz-q">How do you want to get around?</h2>
+      <select class="wz-input" name="travel_mode" id="f-mode">
+        {% for value, label in modes %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+      </select>
+    </section>
+
+    <!-- Q4a · GRAVEL + 4x4 (self-drive/mix) -->
+    <section class="step" data-step="gravel" hidden>
+      <h2 class="wz-q">Gravel and 4x4: where do you stand?</h2>
+      <p class="wz-sub">Most of Namibia is honest gravel. Some of the best of it needs clearance, and a little of it needs commitment.</p>
+      <select class="wz-input" name="road_comfort">
+        <option value="">Not sure yet</option>
+        <option value="tar_2wd">Tar and good gravel, in a normal car</option>
+        <option value="gravel_4x4">Long gravel days are fine, and I'll take a 4x4</option>
+        <option value="expedition">I want the wild tracks: deep sand, riverbeds, two-vehicle country</option>
+      </select>
+    </section>
+
+    <!-- Q4b · DRIVING HOURS (self-drive/mix) -->
+    <section class="step" data-step="hours" hidden>
+      <h2 class="wz-q">How many hours behind the wheel on a driving day, before it stops being fun?</h2>
+      <select class="wz-input" name="max_drive_hours">
+        <option value="">No strong feeling</option>
+        <option value="3">Up to 3</option>
+        <option value="4-5">4 to 5</option>
+        <option value="any">Distance doesn't scare me</option>
+      </select>
+    </section>
+
+    <!-- Q4c · TOUR STYLE (guided) -->
+    <section class="step" data-step="tour" hidden>
+      <h2 class="wz-q">What kind of tour?</h2>
+      <select class="wz-input" name="tour_style" id="f-tour">
+        <option value="lodge_tour" selected>Lodge-based, someone else drives</option>
+        <option value="participation_camping">Participation camping: you pitch, you cook, it costs less</option>
+        <option value="private_guide" data-floor="tour_private">A private guide</option>
+      </select>
+    </section>
+
+    <!-- Q5 · BUDGET (before sleep style, so the guardrail never asks about a number you haven't given) -->
+    <section class="step" data-step="budget" hidden>
+      <h2 class="wz-q">Your budget per person, for beds, food and activities?</h2>
+      <p class="wz-sub">In euros, for the whole trip. Not the flights, and not the vehicle: hire cars are their own line. Treat the result as an honest range, never a quote.</p>
+      <input class="wz-input" type="number" name="budget_total_eur" id="f-budget" min="1" value="2500" />
+      <label class="wz-lbl">Have you priced the vehicle separately?</label>
+      <select class="wz-input" name="vehicle_budgeted">
+        <option value="yes">Yes, the car has its own budget</option>
+        <option value="not_yet" selected>Not yet</option>
+      </select>
+      <div class="wz-warnbox" data-warnbox="budget"></div>
+    </section>
+
+    <!-- Q6 · SLEEP (everyone except pure fly-in, where the camps are the trip) -->
+    <section class="step" data-step="sleep" hidden>
+      <h2 class="wz-q">Where do you want to sleep?</h2>
+      <p class="wz-sub">All that apply. Leave blank for no preference.</p>
+      <div class="checks">
+        <label class="check" data-explain="camping"><input type="checkbox" name="accommodation_style" value="camping" /> Camping / rooftop tent</label>
+        <label class="check" data-explain="self-catering"><input type="checkbox" name="accommodation_style" value="self-catering" /> Self-catering, guest farms</label>
+        <label class="check" data-explain="lodge"><input type="checkbox" name="accommodation_style" value="lodge" /> Lodges (catered comfort)</label>
+      </div>
+      <label class="wz-lbl">And the comfort floor?</label>
+      <select class="wz-input" name="comfort_floor" id="f-comfort">
+        <option value="">No strong feeling</option>
+        <option value="remote_is_point">Remote and basic is the point</option>
+        <option value="hot_shower">Adventure by day, hot shower at night</option>
+        <option value="comfort_first" data-floor="comfort_first">Comfort is non-negotiable</option>
+      </select>
+      <div class="wz-warnbox" data-warnbox="comfort_first"></div>
+    </section>
+
+    <!-- Q7 · INTERESTS (no default; cap scales with days) -->
+    <section class="step" data-step="interests" hidden>
+      <h2 class="wz-q">What is this trip about?</h2>
+      <p class="wz-sub" id="interest-sub">Pick up to 3. Each opens a couple of sharper questions.</p>
+      <div class="chip-grid">
+        {% for value, label in interests %}
+        <label class="chip"><input type="checkbox" name="primary_interest" value="{{ value }}" data-interest="{{ value }}" /> {{ label }}</label>
+        {% endfor %}
+      </div>
+      <p class="hint" id="interest-hint" style="display:none"></p>
+    </section>
+
+    <!-- Q7 · PRIORITY (2+ interests) -->
+    <section class="step" data-step="priority" hidden>
+      <h2 class="wz-q">Which matters most?</h2>
+      <p class="wz-sub">Tap in order of importance, most important first. Tap again to undo. Your #1 pulls the route hardest, and its questions come first.</p>
+      <div class="rank-chips" id="rank-list"></div>
+      <input type="hidden" name="interest_priority" id="interest_priority" />
+    </section>
+
+    <!-- Q7b · ANIMAL WISH LIST (everyone, type-ahead) -->
+    <section class="step" data-step="wishlist" hidden>
+      <h2 class="wz-q">Which animals are you hoping for? Type them.</h2>
+      <p class="wz-sub">English or German, anything goes: if Namibia can't honestly deliver it, the plan will say so. Skip if the animals aren't the point.</p>
+      <div class="wish-box">
+        <div class="wish-chips" id="wish-chips"></div>
+        <input class="wz-input" type="text" id="wish-input" placeholder="e.g. Gepard, rhino, meerkat…" />
+        <div class="wish-suggest" id="wish-suggest" hidden></div>
+      </div>
+      <p class="wz-lbl">Or browse the field guide's shortlist:</p>
+      <div class="chip-grid wish-inspire" id="wish-inspire"></div>
+      <input type="hidden" name="wildlife_wishlist" id="f-wishlist" />
+    </section>
+
+    <!-- R6 · THE ZAMBEZI CONSEQUENCE (wet-north species picked) -->
+    <section class="step step-react" data-step="r6-zambezi" hidden>
+      <h2 class="wz-q">That wish changes the map.</h2>
+      <p class="wz-sub">Hippo, croc, buffalo and wild dog live where the water never stops: the Zambezi strip, about 1,200 km from the desert loop. Done properly it needs four days or more.</p>
+      <div class="checks">
+        <label class="check"><input type="radio" name="zambezi_choice" value="add_strip" /> Add the strip properly</label>
+        <label class="check"><input type="radio" name="zambezi_choice" value="skip_strip" checked /> Save it for trip two, plan the desert loop</label>
+      </div>
+    </section>
+
+    <!-- R2 · ROUTE RADIUS (short trip, wishes span the country) -->
+    <section class="step step-react" data-step="r2-radius" hidden>
+      <h2 class="wz-q">An honest word about distance.</h2>
+      <p class="wz-sub">Your picks span the deep south and the wildlife north. In your number of days you can do one of them properly, or both at a sprint: five-plus hours of driving most days.</p>
+      <div class="checks">
+        <label class="check"><input type="radio" name="region_focus" value="south" /> The south, properly (dunes, canyon, quiver trees)</label>
+        <label class="check"><input type="radio" name="region_focus" value="north" /> The north, properly (Etosha, Damaraland)</label>
+        <label class="check"><input type="radio" name="region_focus" value="sprint" checked /> Both, eyes open, I accept the kilometres</label>
+      </div>
+    </section>
+
+    <!-- BRANCH · WILDLIFE: W2 sighting style -->
+    <section class="step" data-step="b-w-style" hidden data-branch="wildlife">
+      <h2 class="wz-q">How should the sightings happen?</h2>
+      <div class="checks">
+        <label class="check" data-explain="come_to_me"><input type="radio" name="sighting_style" value="come_to_me" /> Come to me: waterholes, hides, reliable parks</label>
+        <label class="check" data-explain="earned"><input type="radio" name="sighting_style" value="earned" /> Earned: on foot, long drives, no guarantees</label>
+        <label class="check" data-explain="both_anchor"><input type="radio" name="sighting_style" value="both" checked /> An anchor of both</label>
+      </div>
+    </section>
+
+    <!-- BRANCH · WILDLIFE: W3 tracking (earned/both + heavyweight wish) -->
+    <section class="step" data-step="b-w-tracking" hidden data-branch="wildlife">
+      <h2 class="wz-q">Tracking on foot?</h2>
+      <p class="wz-sub">Rhino on foot behind a tracker is a different animal to rhino through a windscreen. Early starts, real fitness, age limits (usually 12 and up), and a genuine chance of a blank day.</p>
+      <select class="wz-input" name="tracking_on_foot" id="f-tracking">
+        <option value="">Rather not</option>
+        <option value="yes" data-oneoff="rhino_tracking">Yes. That's the trip.</option>
+        <option value="curious">Curious, talk me into it</option>
+      </select>
+      <div class="wz-warnbox" data-warnbox="rhino_tracking"></div>
+    </section>
+
+    <!-- BRANCH · WILDLIFE: W4 carnivore centres (cheetah/leopard wish) -->
+    <section class="step" data-step="b-w-centres" hidden data-branch="wildlife">
+      <h2 class="wz-q">Carnivore conservation reserves: a feature, or a no?</h2>
+      <p class="wz-sub" data-explain="centres_feature">Close encounters, guaranteed, plus the real story of cats on farmland. Some travellers want exactly that; some want wild or nothing.</p>
+      <select class="wz-input" name="carnivore_centres">
+        <option value="feature">A feature: the encounter and the story</option>
+        <option value="wild_only">Wild sightings only, even if I miss out</option>
+        <option value="" selected>No strong feelings</option>
+      </select>
+    </section>
+
+    <!-- BRANCH · LANDSCAPE: L1 images + L2 light -->
+    <section class="step" data-step="b-landscape" hidden data-branch="landscape">
+      <h2 class="wz-q">Which of these pull you?</h2>
+      <p class="wz-sub">Tap the ⓘ if a name means nothing yet. That's what it's for.</p>
+      <div class="checks">
+        <label class="check" data-explain="sossusvlei"><input type="checkbox" name="landscape_images" value="sossusvlei" /> Sossusvlei dunes &amp; Deadvlei</label>
+        <label class="check" data-explain="fish_river"><input type="checkbox" name="landscape_images" value="fish_river" /> Fish River Canyon</label>
+        <label class="check" data-explain="spitzkoppe"><input type="checkbox" name="landscape_images" value="spitzkoppe" /> Spitzkoppe granite</label>
+        <label class="check" data-explain="kolmanskop"><input type="checkbox" name="landscape_images" value="kolmanskop" /> Kolmanskop's sand-filled houses</label>
+        <label class="check" data-explain="skeleton_coast"><input type="checkbox" name="landscape_images" value="skeleton_coast" /> Skeleton Coast fog &amp; wrecks</label>
+        <label class="check" data-explain="quiver_trees"><input type="checkbox" name="landscape_images" value="quiver_trees" /> Quiver trees &amp; the Giant's Playground</label>
+        <label class="check" data-explain="epupa"><input type="checkbox" name="landscape_images" value="epupa" /> Epupa Falls &amp; Kunene palms</label>
+        <label class="check" data-explain="moon_landscape"><input type="checkbox" name="landscape_images" value="moon_landscape" /> The Moon Landscape &amp; welwitschia</label>
+      </div>
+      <label class="wz-lbl">Are sunrises part of the plan? (Photographers: this is the question that gets you inside the park gate.)</label>
+      <select class="wz-input" name="light_priority">
+        <option value="first_light">Yes, I'll set alarms: being at the dunes for sunrise beats a comfortable bed</option>
+        <option value="golden_hour">I enjoy a good sunrise when it's easy to have one</option>
+        <option value="whenever" selected>Not a dawn person</option>
+      </select>
+    </section>
+
+    <!-- BRANCH · PEOPLE & PAST -->
+    <section class="step" data-step="b-people" hidden data-branch="culture">
+      <h2 class="wz-q">People and the past: which encounters?</h2>
+      <div class="checks">
+        <label class="check" data-explain="himba"><input type="checkbox" name="people_encounters" value="himba" /> Himba homesteads (Kaokoland)</label>
+        <label class="check" data-explain="san"><input type="checkbox" name="people_encounters" value="san" /> San tracking &amp; stories</label>
+        <label class="check" data-explain="rock_art"><input type="checkbox" name="people_encounters" value="rock_art" /> Twyfelfontein rock art</label>
+        <label class="check" data-explain="german_layer"><input type="checkbox" name="people_encounters" value="german_layer" /> The German layer (Swakopmund, Lüderitz)</label>
+        <label class="check" data-explain="diamond_rush"><input type="checkbox" name="people_encounters" value="diamond_rush" /> Kolmanskop &amp; the diamond rush</label>
+        <label class="check" data-explain="independence"><input type="checkbox" name="people_encounters" value="independence" /> Liberation &amp; independence</label>
+        <label class="check" data-explain="modern"><input type="checkbox" name="people_encounters" value="modern" /> Township &amp; modern Windhoek</label>
+        <label class="check" data-explain="roots"><input type="checkbox" name="people_encounters" value="roots" /> Family history in Namibia</label>
+      </div>
+      <label class="wz-lbl">How do you like it served?</label>
+      <select class="wz-input" name="engagement_style">
+        <option value="">No preference</option>
+        <option value="participatory">Guided and personal</option>
+        <option value="historical">Sites and museums at my own pace</option>
+        <option value="observational">A meal and a conversation is enough</option>
+      </select>
+    </section>
+
+    <!-- BRANCH · ADVENTURE -->
+    <section class="step" data-step="b-adventure" hidden data-branch="adventure">
+      <h2 class="wz-q">Adventure: which of these?</h2>
+      <div class="checks">
+        <label class="check" data-explain="canyon_trail"><input type="checkbox" name="adventure_activities" value="canyon_trail" data-oneoff="canyon_trail" /> The multi-day canyon trail</label>
+        <label class="check" data-explain="day_hikes"><input type="checkbox" name="adventure_activities" value="day_hikes" /> Day hikes &amp; dune climbs</label>
+        <label class="check" data-explain="overlanding"><input type="checkbox" name="adventure_activities" value="overlanding" /> Real 4x4 routes</label>
+        <label class="check" data-explain="sandboard_quad"><input type="checkbox" name="adventure_activities" value="sandboard_quad" /> Sandboard &amp; quad</label>
+        <label class="check" data-explain="kayak"><input type="checkbox" name="adventure_activities" value="kayak" /> Kayak with the seals</label>
+        <label class="check" data-explain="horseback"><input type="checkbox" name="adventure_activities" value="horseback" /> Horseback</label>
+        <label class="check" data-explain="climbing"><input type="checkbox" name="adventure_activities" value="climbing" /> Climbing at Spitzkoppe</label>
+        <label class="check" data-explain="balloon"><input type="checkbox" name="adventure_activities" value="balloon" data-oneoff="balloon" /> Hot-air balloon over the dunes</label>
+        <label class="check" data-explain="sandwich_harbour"><input type="checkbox" name="adventure_activities" value="sandwich_harbour" data-oneoff="sandwich_harbour" /> Sandwich Harbour by 4x4</label>
+        <label class="check" data-explain="marine_cruise"><input type="checkbox" name="adventure_activities" value="marine_cruise" data-oneoff="marine_cruise" /> Marine cruise (Walvis Bay)</label>
+      </div>
+      <div class="wz-warnbox" data-warnbox="adventure"></div>
+    </section>
+
+    <!-- A2 · CANYON GATE (canyon trail picked) -->
+    <section class="step step-react" data-step="a-canyon" hidden data-branch="adventure">
+      <h2 class="wz-q">About that trail.</h2>
+      <p class="wz-sub">The Fish River trail is roughly 85 km over four to five days, cool season only (May to mid-September), you carry everything, and they ask for a medical certificate. Worth it. Also work.</p>
+      <select class="wz-input" name="canyon_commitment">
+        <option value="trail" selected>Still in</option>
+        <option value="day_walks">Day walks at the rim instead</option>
+      </select>
+    </section>
+
+    <!-- BRANCH · STARGAZING -->
+    <section class="step" data-step="b-stargazing" hidden data-branch="stargazing">
+      <h2 class="wz-q">Stargazing</h2>
+      <label class="wz-lbl">Level</label>
+      <select class="wz-input" name="astro_level">
+        <option value="">No preference</option>
+        <option value="serious">Serious: dark-sky reserve, a guide with a scope</option>
+        <option value="enthusiast">Show me the Milky Way</option>
+        <option value="casual">Happy it's up there</option>
+      </select>
+      <label class="wz-lbl">Sleep outside?</label>
+      <select class="wz-input" name="star_bed">
+        <option value="">A proper roof, thanks</option>
+        <option value="yes">A star bed, yes</option>
+        <option value="weather">Weather permitting</option>
+      </select>
+    </section>
+
+    <!-- BRANCH · BIRDING -->
+    <section class="step" data-step="b-birding" hidden data-branch="birdwatching">
+      <h2 class="wz-q">Birding: where's your focus?</h2>
+      <p class="wz-sub">All that apply.</p>
+      <div class="checks">
+        <label class="check"><input type="checkbox" name="birding_focus" value="wetland" /> Wetland &amp; waterbirds</label>
+        <label class="check"><input type="checkbox" name="birding_focus" value="raptors" /> Raptors</label>
+        <label class="check"><input type="checkbox" name="birding_focus" value="endemics" /> Desert endemics &amp; specials</label>
+        <label class="check"><input type="checkbox" name="birding_focus" value="general" /> A bit of everything</label>
+      </div>
+    </section>
+
+    <!-- BEEN BEFORE -->
+    <section class="step" data-step="been-before" hidden>
+      <h2 class="wz-q">First time?</h2>
+      <p class="wz-sub">This decides how much we explain. First-timers get the full briefing; veterans skip the basics and get the deeper cuts.</p>
+      <select class="wz-input" name="africa_before" id="f-africa">
+        <option value="first_time" selected>First time in Africa</option>
+        <option value="africa_yes">Been to Africa, first time Namibia</option>
+        <option value="know_namibia">I know Namibia</option>
+      </select>
+      <input type="hidden" name="namibia_before" id="f-before" value="first-time" />
+    </section>
+
+    <!-- PREVIOUS EXPERIENCE (returning) -->
+    <section class="step" data-step="prev-experience" hidden>
+      <h2 class="wz-q">What did you do last time?</h2>
+      <p class="wz-sub">Where you went, what you loved, what you'd change. So we don't send you the same loop twice.</p>
+      <input class="wz-input" type="text" name="previous_experience" placeholder="e.g. classic Etosha + Sossusvlei loop, want it wilder this time" />
+    </section>
+
+    <!-- DISCOVERY (everyone) -->
+    <section class="step" data-step="discovery" hidden>
+      <h2 class="wz-q">The famous places, or the quieter alternatives?</h2>
+      <p class="wz-sub">The classics (Etosha, Sossusvlei, Swakopmund) are famous because they deliver. The quieter alternatives are lesser-known reserves and roads where you meet almost nobody, traded against some convenience.</p>
+      <select class="wz-input" name="discovery_appetite">
+        {% for value, label in discovery %}<option value="{{ value }}"{% if value == "mix" %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </section>
+
+    <!-- CONSERVATION DEPTH (everyone) -->
+    <section class="step" data-step="conservation" hidden>
+      <h2 class="wz-q">One thing Namibia does like nowhere else.</h2>
+      <p class="wz-sub">Communal conservancies: the people who live with the wildlife own the tourism it brings. Where do you stand, for this trip?</p>
+      <div class="checks">
+        <label class="check"><input type="radio" name="conservation_depth" value="curious" checked /> Curious. Explain things as we go</label>
+        <label class="check"><input type="radio" name="conservation_depth" value="committed" /> Committed. Route me through community-owned stays where they're good</label>
+        <label class="check"><input type="radio" name="conservation_depth" value="hands_on" /> Hands-on. A day behind the scenes: trackers, researchers, conservancy work</label>
+        <label class="check"><input type="radio" name="conservation_depth" value="just_trip" /> Just a great trip, please</label>
+      </div>
+    </section>
+
+    <!-- PACE (6+ days) -->
+    <section class="step" data-step="pace" hidden>
+      <h2 class="wz-q">What pace suits you?</h2>
+      <select class="wz-input" name="pace_preference">
+        {% for value, label in paces %}<option value="{{ value }}"{% if value == "mix" %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </section>
+
+    <!-- CHARACTER -->
+    <section class="step" data-step="character" hidden>
+      <h2 class="wz-q">Anything that should shape the feel of the trip?</h2>
+      <p class="wz-sub">Optional, pick any that apply.</p>
+      <div class="checks">
+        {% for value, label in character %}
+        <label class="check"><input type="checkbox" name="trip_character" value="{{ value }}" /> {{ label }}</label>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- OCCASION -->
+    <section class="step" data-step="occasion" hidden>
+      <h2 class="wz-q">Tell us about the occasion</h2>
+      <label class="wz-lbl">What are you celebrating?</label>
+      <select class="wz-input" name="occasion_type">
+        <option value="">Prefer not to say</option>
+        <option value="honeymoon">Honeymoon</option>
+        <option value="anniversary">Anniversary</option>
+        <option value="milestone">Birthday or milestone</option>
+        <option value="other">Something else</option>
+      </select>
+      <label class="wz-lbl">Anything we should help arrange? <span class="opt">optional</span></label>
+      <input class="wz-input" type="text" name="occasion_note" placeholder="e.g. a private dinner under the stars, a surprise" />
+    </section>
+
+    <!-- PRACTICALS -->
+    <section class="step" data-step="practicals" hidden>
+      <h2 class="wz-q">The practical stuff.</h2>
+      <label class="wz-lbl">Eating</label>
+      <div class="checks">
+        <label class="check"><input type="checkbox" name="diet" value="vegetarian" /> Vegetarian</label>
+        <label class="check"><input type="checkbox" name="diet" value="vegan" /> Vegan</label>
+        <label class="check"><input type="checkbox" name="diet" value="allergies" /> Allergies</label>
+        <label class="check"><input type="checkbox" name="diet" value="religious" /> Religious requirements</label>
+        <label class="check"><input type="checkbox" name="food_interest" value="yes" /> Food is part of the trip for me</label>
+      </div>
+      <label class="wz-lbl">Gear &amp; bookings</label>
+      <div class="checks">
+        <label class="check"><input type="checkbox" name="drone" value="yes" /> I'm bringing a drone</label>
+      </div>
+      <label class="wz-lbl">Every night booked before you fly, or room to improvise?</label>
+      <select class="wz-input" name="structure_level">
+        <option value="" selected>No strong feeling</option>
+        <option value="all_booked">All booked, nothing left to chance</option>
+        <option value="improvise">Room to improvise</option>
+      </select>
+    </section>
+
+    <!-- REALITY CHECK (only when picks span big distances) -->
+    <section class="step step-react" data-step="reality" hidden>
+      <h2 class="wz-q">Before we plan: the distances, honestly.</h2>
+      <p class="wz-sub" id="reality-sub">Your picks measured against the map. Namibia is twice the size of Germany with three people per square kilometre; the kilometres are part of every plan.</p>
+      <div id="reality-list"></div>
+      <p class="wz-sub">If that's more driving than your days deserve, step back and drop a pick or two. The plan will be honest either way.</p>
+    </section>
+
+    <!-- FINISH -->
+    <section class="step" data-step="finish" hidden>
+      <h2 class="wz-q">Last thing: anything specific?</h2>
+      <label class="wz-lbl">Anything you must do or see? <span class="opt">optional</span></label>
+      <input class="wz-input" type="text" name="must_have_text" placeholder="e.g. Sossusvlei at sunrise" />
+      <label class="wz-lbl">Anything to avoid? <span class="opt">optional</span></label>
+      <input class="wz-input" type="text" name="avoid_text" placeholder="e.g. long gravel-road days" />
+      <label class="wz-lbl">Flying into Walvis Bay, not Windhoek? <span class="opt">optional</span></label>
+      <select class="wz-input" name="arrival_city">
+        <option value="Windhoek" selected>No, into Windhoek (the usual)</option>
+        <option value="Walvis Bay">Yes, I fly into Walvis Bay</option>
+      </select>
+    </section>
+
+    <div class="wz-nav">
+      <button type="button" class="btn btn-outline" id="wz-back">← Back</button>
+      <button type="button" class="btn btn-primary" id="wz-next">Next →</button>
+      <button type="submit" class="btn btn-primary" id="wz-submit" style="display:none">Plan my trip
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M3 7H11M11 7L7 3M11 7L7 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <p class="wz-err" id="wz-err" hidden></p>
+    <input type="hidden" name="budget_acknowledged" id="f-acked" />
+  </form>
+</div>
+
+<!-- shared explainer surfaces: hover popover (fine pointers) + tap sheet (touch) -->
+<div class="popover" id="explain-pop" hidden></div>
+<div class="sheet" id="explain-sheet" hidden>
+  <div class="sheet-box"><p id="explain-sheet-text"></p>
+    <button type="button" class="btn btn-outline" id="explain-sheet-close">Close</button></div>
+</div>
+{% endblock %}
+
+{% block tail %}
+<div class="loading" id="loading">
+  <div class="loading-box">
+    <div class="bloom"></div>
+    <p class="t-eyebrow">Planning your trip</p>
+    <p class="loading-sub">The field guide is thinking — give it a moment.</p>
+  </div>
+</div>
+<script>window.LEXICON = {{ lexicon_json | safe }}; window.SURVEY = {{ survey_json | safe }};</script>
+<script>
+function showLoading(){ document.getElementById('loading').classList.add('show'); }
+(function () {
+  var stepEls = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  var bar = document.getElementById('wz-bar');
+  var count = document.getElementById('wz-count');
+  var back = document.getElementById('wz-back');
+  var next = document.getElementById('wz-next');
+  var submit = document.getElementById('wz-submit');
+  var err = document.getElementById('wz-err');
+  var hint = document.getElementById('interest-hint');
+
+  function val(name){ var el = document.querySelector('[name="'+name+'"]'); return el ? el.value : ''; }
+  function radioVal(name){
+    var el = document.querySelector('input[name="'+name+'"]:checked'); return el ? el.value : '';
+  }
+  function checkedVals(name){
+    return Array.prototype.slice.call(document.querySelectorAll('input[name="'+name+'"]:checked'))
+      .map(function(b){ return b.value; });
+  }
+  function interestBoxes(){ return Array.prototype.slice.call(document.querySelectorAll('input[data-interest]')); }
+  function checkedInterests(){ return interestBoxes().filter(function(b){ return b.checked; }).map(function(b){ return b.value; }); }
+  function youngestAge(){
+    var raw = (document.getElementById('f-ages')||{}).value || '';
+    var ages = raw.split(/[,;]/).map(function(t){ return parseInt(t.trim(), 10); })
+      .filter(function(n){ return !isNaN(n); });
+    return ages.length ? Math.min.apply(null, ages) : null;
+  }
+
+  /* ── animal wish list: type-ahead over the bilingual lexicon ───────────── */
+  var wishes = [];                      // [{key|null, label}]
+  var wishInput = document.getElementById('wish-input');
+  var wishChips = document.getElementById('wish-chips');
+  var wishSuggest = document.getElementById('wish-suggest');
+  var wishHidden = document.getElementById('f-wishlist');
+  var GROUP_LABELS = {cats: 'The cats', heavyweights: 'The heavyweights', coast: 'The coast',
+                      wet_north: 'The wet north (changes the route)', connoisseur: 'The connoisseur set'};
+
+  function lexFind(q){
+    q = q.trim().toLowerCase();
+    if(!q) return [];
+    return window.LEXICON.filter(function(e){
+      return e.names.some(function(n){ return n.indexOf(q) > -1; });
+    }).slice(0, 7);
+  }
+  function hasWish(key, label){
+    return wishes.some(function(w){ return key ? w.key === key : w.label.toLowerCase() === label.toLowerCase(); });
+  }
+  function addWish(key, label){
+    if(hasWish(key, label)) return;
+    wishes.push({key: key, label: label});
+    renderWishes();
+  }
+  function removeWish(i){ wishes.splice(i, 1); renderWishes(); }
+  function wetNorthPicked(){
+    return wishes.some(function(w){
+      var e = window.LEXICON.filter(function(x){ return x.key === w.key; })[0];
+      return e && e.group === 'wet_north';
+    });
+  }
+  function nonCoastWildlifeWish(){
+    return wishes.some(function(w){
+      var e = window.LEXICON.filter(function(x){ return x.key === w.key; })[0];
+      return e && (e.group === 'cats' || e.group === 'heavyweights' || e.group === 'wet_north');
+    });
+  }
+  function renderWishes(){
+    wishChips.innerHTML = '';
+    wishes.forEach(function(w, i){
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'wish-chip' + (w.key ? '' : ' wish-free');
+      chip.textContent = w.label + ' ×';
+      chip.title = w.key ? '' : "We'll check this one honestly";
+      chip.addEventListener('click', function(){ removeWish(i); });
+      wishChips.appendChild(chip);
+    });
+    wishHidden.value = wishes.map(function(w){ return w.label; }).join(',');
+  }
+  function renderSuggest(){
+    var q = wishInput.value;
+    var hits = lexFind(q);
+    wishSuggest.innerHTML = '';
+    if(!q.trim() || !hits.length){ wishSuggest.hidden = true; return; }
+    hits.forEach(function(e){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'wish-opt';
+      b.innerHTML = '<strong>' + e.names[0] + '</strong><span>' + e.oneliner + '</span>';
+      b.addEventListener('click', function(){
+        addWish(e.key, e.names[0].charAt(0).toUpperCase() + e.names[0].slice(1));
+        wishInput.value = ''; wishSuggest.hidden = true; wishInput.focus();
+      });
+      wishSuggest.appendChild(b);
+    });
+    wishSuggest.hidden = false;
+  }
+  if (wishInput){
+    wishInput.addEventListener('input', renderSuggest);
+    wishInput.addEventListener('keydown', function(e){
+      if(e.key !== 'Enter') return;
+      e.preventDefault();
+      var hits = lexFind(wishInput.value);
+      if(hits.length){ addWish(hits[0].key, hits[0].names[0].charAt(0).toUpperCase() + hits[0].names[0].slice(1)); }
+      else if(wishInput.value.trim()){ addWish(null, wishInput.value.trim()); }
+      wishInput.value = ''; wishSuggest.hidden = true;
+    });
+    // the browsable inspiration chips, grouped, each with its one-liner explainer
+    var inspire = document.getElementById('wish-inspire');
+    var groups = {};
+    window.LEXICON.forEach(function(e){ (groups[e.group] = groups[e.group] || []).push(e); });
+    Object.keys(groups).forEach(function(g){
+      var head = document.createElement('p'); head.className = 'wish-group'; head.textContent = GROUP_LABELS[g] || g;
+      inspire.appendChild(head);
+      groups[g].forEach(function(e){
+        var label = document.createElement('button');
+        label.type = 'button'; label.className = 'chip wish-pick';
+        label.textContent = e.names[0].charAt(0).toUpperCase() + e.names[0].slice(1);
+        label.setAttribute('data-explain-text', e.oneliner);
+        label.addEventListener('click', function(){ addWish(e.key, label.textContent); });
+        inspire.appendChild(label);
+      });
+    });
+  }
+
+  /* ── explainers: hover popover on fine pointers, tap sheet on touch ────── */
+  var pop = document.getElementById('explain-pop');
+  var sheet = document.getElementById('explain-sheet');
+  var sheetText = document.getElementById('explain-sheet-text');
+  var fine = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+  document.getElementById('explain-sheet-close').addEventListener('click', function(){ sheet.hidden = true; });
+  function explainText(el){
+    return el.getAttribute('data-explain-text') ||
+           (window.SURVEY.explainers[el.getAttribute('data-explain')] || '');
+  }
+  Array.prototype.slice.call(document.querySelectorAll('[data-explain], [data-explain-text]')).forEach(function(el){
+    var icon = document.createElement('button');
+    icon.type = 'button'; icon.className = 'info'; icon.textContent = 'ⓘ';
+    icon.setAttribute('aria-label', 'What is this?');
+    el.appendChild(icon);
+    function show(){
+      pop.textContent = explainText(el);
+      pop.hidden = false;
+      var r = icon.getBoundingClientRect();
+      pop.style.left = Math.min(r.left, window.innerWidth - 290) + 'px';
+      pop.style.top = (r.bottom + window.scrollY + 6) + 'px';
+    }
+    if(fine){
+      icon.addEventListener('mouseenter', show);
+      icon.addEventListener('mouseleave', function(){ pop.hidden = true; });
+    }
+    icon.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      sheetText.textContent = explainText(el);
+      sheet.hidden = false;
+    });
+  });
+
+  /* ── the running budget guardrail (R3b) ────────────────────────────────── */
+  var acked = [];      // one-off keys + floor keys the traveller kept anyway
+  var ackedHidden = document.getElementById('f-acked');
+  function oneOffsPicked(){
+    var keys = [];
+    Array.prototype.slice.call(document.querySelectorAll('input[data-oneoff]:checked')).forEach(function(b){
+      keys.push(b.getAttribute('data-oneoff'));
+    });
+    var tr = document.getElementById('f-tracking');
+    if(tr && tr.value === 'yes') keys.push('rhino_tracking');
+    return keys;
+  }
+  function perDay(){
+    var days = Math.max(1, +val('trip_duration_days') || 1);
+    var budget = +val('budget_total_eur') || 0;
+    var oneOffSum = oneOffsPicked().reduce(function(s, k){ return s + (window.SURVEY.one_offs[k] || 0); }, 0);
+    return {rate: (budget - oneOffSum) / days, oneOffSum: oneOffSum, budget: budget, days: days};
+  }
+  function warnbox(key){
+    // a trigger element's own box if it has one, else the budget screen's box
+    var el = document.querySelector('[data-warnbox="' + key + '"]');
+    return el || document.querySelector('[data-warnbox="budget"]');
+  }
+  function clearWarns(){
+    Array.prototype.slice.call(document.querySelectorAll('.wz-warnbox')).forEach(function(b){ b.innerHTML = ''; });
+  }
+  function warn(key, msg){
+    if(acked.indexOf(key) > -1) return;
+    var box = warnbox(key);
+    if(!box || box.querySelector('[data-warn="' + key + '"]')) return;
+    var div = document.createElement('div');
+    div.className = 'wz-warn'; div.setAttribute('data-warn', key);
+    var p = document.createElement('p'); p.textContent = msg; div.appendChild(p);
+    var adjust = document.createElement('button');
+    adjust.type = 'button'; adjust.className = 'btn btn-outline'; adjust.textContent = 'Adjust budget';
+    adjust.addEventListener('click', function(){ show('budget'); });
+    var keep = document.createElement('button');
+    keep.type = 'button'; keep.className = 'btn btn-outline'; keep.textContent = "Keep it, I know";
+    keep.addEventListener('click', function(){
+      if(acked.indexOf(key) < 0) acked.push(key);
+      ackedHidden.value = acked.join(',');
+      div.remove();
+    });
+    div.appendChild(adjust); div.appendChild(keep);
+    box.appendChild(div);
+  }
+  function recomputeBudget(){
+    clearWarns();
+    var b = perDay();
+    if(!b.budget) return;
+    var euro = function(n){ return '€' + Math.round(n) + '/day'; };
+    oneOffsPicked().forEach(function(k){
+      var price = window.SURVEY.one_offs[k] || 0;
+      if(price && b.rate < 80){
+        warn(k, 'With this in (€' + price + ' a head), the rest of the trip runs on ' + euro(b.rate) + '. Tight.');
+      }
+    });
+    if(val('travel_mode') === 'fly-in' && b.rate < window.SURVEY.cost_floors.sleep_fly_in){
+      warn('sleep_fly_in', 'Fly-in camps start around €' + window.SURVEY.cost_floors.sleep_fly_in +
+           ' a day; your budget works out to ' + euro(b.rate) + '. The numbers will fight.');
+    }
+    var comfort = document.getElementById('f-comfort');
+    if(comfort && comfort.value === 'comfort_first' && b.rate < window.SURVEY.cost_floors.comfort_first){
+      warn('comfort_first', 'Comfort-first stays run from about €' + window.SURVEY.cost_floors.comfort_first +
+           ' a day; you are at ' + euro(b.rate) + '.');
+    }
+  }
+  document.querySelector('form.planner').addEventListener('change', recomputeBudget);
+
+  /* ── month note: what the chosen month actually does to the country ────── */
+  var monthNote = document.getElementById('month-note');
+  var monthSel = document.getElementById('f-month');
+  if (monthSel && monthNote){
+    monthSel.addEventListener('change', function(){
+      var note = (window.SURVEY.month_notes || {})[monthSel.value];
+      monthNote.textContent = note || '';
+      monthNote.hidden = !note;
+    });
+  }
+
+  /* ── distance reality check: rough anchor coordinates for the picks ────── */
+  var PLACE_COORDS = {
+    sossusvlei: [-24.73, 15.41, 'Sossusvlei'],
+    fish_river: [-27.58, 17.60, 'Fish River Canyon'],
+    spitzkoppe: [-21.83, 15.19, 'Spitzkoppe'],
+    kolmanskop: [-26.70, 15.23, 'Kolmanskop'],
+    skeleton_coast: [-21.00, 13.40, 'the Skeleton Coast'],
+    quiver_trees: [-26.47, 18.22, 'quiver-tree country (Keetmanshoop)'],
+    epupa: [-17.00, 13.25, 'Epupa Falls'],
+    moon_landscape: [-22.68, 14.78, 'the Moon Landscape'],
+    _etosha: [-18.85, 16.32, 'Etosha'],
+    _zambezi: [-17.50, 24.27, 'the Zambezi strip'],
+    _coast: [-22.96, 14.51, 'the coast (Walvis Bay)'],
+    _aus: [-26.67, 16.25, 'Aus (the wild horses)'],
+    _luderitz: [-26.65, 15.16, 'Lüderitz'],
+    _kalahari: [-24.00, 19.00, 'the Kalahari']
+  };
+  function _km(a, b){
+    var R = 6371, rad = Math.PI / 180;
+    var dLat = (b[0]-a[0])*rad, dLon = (b[1]-a[1])*rad;
+    var s = Math.sin(dLat/2)*Math.sin(dLat/2) +
+            Math.cos(a[0]*rad)*Math.cos(b[0]*rad)*Math.sin(dLon/2)*Math.sin(dLon/2);
+    return 2*R*Math.asin(Math.sqrt(s)) * 1.3;   // ×1.3: rough road factor over the crow line
+  }
+  function realityAnchors(){
+    var keys = {};
+    checkedVals('landscape_images').forEach(function(k){ if(PLACE_COORDS[k]) keys[k] = 1; });
+    wishes.forEach(function(w){
+      var e = window.LEXICON.filter(function(x){ return x.key === w.key; })[0];
+      if(!e) return;
+      if(e.group === 'wet_north') keys._zambezi = 1;
+      else if(e.group === 'coast') keys._coast = 1;
+      else if(e.group === 'cats' || e.group === 'heavyweights') keys._etosha = 1;
+      else if(w.key === 'wild_horse') keys._aus = 1;
+      else if(w.key === 'brown_hyena') keys._luderitz = 1;
+      else if(w.key === 'pangolin') keys._kalahari = 1;
+    });
+    if(checkedInterests().indexOf('wildlife') > -1) keys._etosha = 1;
+    return Object.keys(keys).map(function(k){ return PLACE_COORDS[k]; });
+  }
+  function realityPairs(){
+    var pts = realityAnchors(), out = [];
+    for(var i = 0; i < pts.length; i++)
+      for(var j = i + 1; j < pts.length; j++){
+        var km = _km(pts[i], pts[j]);
+        if(km >= 600) out.push({a: pts[i][2], b: pts[j][2], km: Math.round(km / 50) * 50});
+      }
+    out.sort(function(x, y){ return y.km - x.km; });
+    return out.slice(0, 4);
+  }
+  function renderReality(){
+    var box = document.getElementById('reality-list');
+    if(!box) return;
+    box.innerHTML = '';
+    realityPairs().forEach(function(p){
+      var row = document.createElement('p');
+      row.className = 'reality-row';
+      row.textContent = p.a + ' ↔ ' + p.b + ' · roughly ' + p.km.toLocaleString() + ' km by road';
+      box.appendChild(row);
+    });
+    var days = +val('trip_duration_days') || 8;
+    var sub = document.getElementById('reality-sub');
+    if(sub && realityPairs().length){
+      sub.textContent = 'Your picks measured against the map, for a ' + days +
+        '-day trip. Namibia is twice the size of Germany; the kilometres are part of every plan.';
+    }
+  }
+
+  /* ── the adaptive flow ──────────────────────────────────────────────────── */
+  function isMode(){ var m = val('travel_mode'); return m === 'self-drive' || m === 'mix'; }
+  function greenMonth(){
+    return ['November','December','January','February','March'].indexOf(val('travel_month')) > -1;
+  }
+  function southIconPicked(){
+    var imgs = checkedVals('landscape_images');
+    return ['sossusvlei','fish_river','quiver_trees','kolmanskop'].some(function(k){ return imgs.indexOf(k) > -1; });
+  }
+  function radiusConflict(){
+    // honest approximation: a short trip + the southern icons + a wildlife pull north
+    var days = +val('trip_duration_days') || 8;
+    return days <= 9 && southIconPicked() &&
+           (nonCoastWildlifeWish() || checkedInterests().indexOf('wildlife') > -1);
+  }
+  function wishOrWildlife(){ return wishes.length > 0 || checkedInterests().indexOf('wildlife') > -1; }
+  function heavyWish(){
+    return wishes.some(function(w){ return ['rhino','elephant','lion'].indexOf(w.key) > -1; });
+  }
+  function catWish(){
+    return wishes.some(function(w){ return ['cheetah','leopard'].indexOf(w.key) > -1; });
+  }
+
+  var STEPS = [
+    {id:'q0'}, {id:'days'}, {id:'month'},
+    {id:'r1-green', when:greenMonth},
+    {id:'party'},
+    {id:'children', when:function(){ return val('travel_party')==='family'; }},
+    {id:'r4-family', when:function(){ var y = youngestAge(); return val('travel_party')==='family' && y !== null && y < 8; }},
+    {id:'group',  when:function(){ return val('travel_party')==='group'; }},
+    {id:'couple', when:function(){ return val('travel_party')==='couple'; }},
+    {id:'solo',   when:function(){ return val('travel_party')==='solo'; }},
+    {id:'party-notes', when:function(){ return val('travel_party')!=='solo'; }},
+    {id:'been-before'},
+    {id:'prev-experience', when:function(){ return val('africa_before')==='know_namibia'; }},
+    {id:'mode'},
+    {id:'gravel', when:isMode},
+    {id:'hours',  when:isMode},
+    {id:'tour',   when:function(){ return val('travel_mode')==='guided'; }},
+    {id:'budget'},
+    {id:'sleep',  when:function(){ return val('travel_mode')!=='fly-in'; }},
+    {id:'interests'},
+    {id:'priority', when:function(){ return checkedInterests().length >= 2; }},
+    {id:'wishlist'},
+    {id:'r6-zambezi', when:wetNorthPicked},
+    {id:'r2-radius',  when:radiusConflict},
+    // branches, reordered at runtime by the traveller's own ranking
+    {id:'b-w-style',    interest:'wildlife', when:wishOrWildlife},
+    {id:'b-w-tracking', interest:'wildlife', when:function(){
+        var s = radioVal('sighting_style');
+        return wishOrWildlife() && heavyWish() && (s === 'earned' || s === 'both'); }},
+    {id:'b-w-centres',  interest:'wildlife', when:function(){ return wishOrWildlife() && catWish(); }},
+    {id:'b-landscape',  interest:'landscape', when:function(){ return checkedInterests().indexOf('landscape')>-1; }},
+    {id:'b-people',     interest:'culture',  when:function(){ return checkedInterests().indexOf('culture')>-1; }},
+    {id:'b-adventure',  interest:'adventure', when:function(){ return checkedInterests().indexOf('adventure')>-1; }},
+    {id:'a-canyon',     interest:'adventure', when:function(){ return checkedVals('adventure_activities').indexOf('canyon_trail')>-1; }},
+    {id:'b-stargazing', interest:'stargazing', when:function(){ return checkedInterests().indexOf('stargazing')>-1; }},
+    {id:'b-birding',    interest:'birdwatching', when:function(){ return checkedInterests().indexOf('birdwatching')>-1; }},
+    // everyone
+    {id:'discovery'},
+    {id:'conservation'},
+    {id:'pace', when:function(){ return (+val('trip_duration_days')) >= 6; }},
+    {id:'character'},
+    {id:'occasion', when:function(){
+        return checkedVals('trip_character').indexOf('occasion') > -1; }},
+    {id:'practicals'},
+    {id:'reality', when:function(){ return realityPairs().length > 0; }},
+    {id:'finish'}
+  ];
+
+  function active(){
+    var list = STEPS.filter(function(s){ return !s.when || s.when(); });
+    // branch steps follow the traveller's priority ranking (rank 1's questions first)
+    var order = rankOrder.length ? rankOrder : checkedInterests();
+    var head = [], branches = [], tail = [], seenBranch = false;
+    list.forEach(function(s){
+      if(s.interest){ branches.push(s); seenBranch = true; }
+      else if(!seenBranch){ head.push(s); }
+      else { tail.push(s); }
+    });
+    branches.sort(function(a, b){
+      var ia = order.indexOf(a.interest), ib = order.indexOf(b.interest);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    });
+    return head.concat(branches, tail);
+  }
+
+  var current = 'q0';
+
+  function show(id){
+    current = id;
+    stepEls.forEach(function(el){ el.hidden = el.dataset.step !== id; });
+    if(id==='interests') syncInterestCap();
+    if(id==='priority') renderRank();
+    if(id==='reality') renderReality();
+    var list = active(), idx = list.findIndex(function(s){ return s.id===id; });
+    bar.style.width = ((idx+1)/list.length*100) + '%';
+    count.textContent = (idx+1) + ' / ' + list.length;
+    back.style.visibility = idx<=0 ? 'hidden' : 'visible';
+    var last = idx === list.length-1;
+    next.style.display = last ? 'none' : 'inline-flex';
+    submit.style.display = last ? 'inline-flex' : 'none';
+    err.hidden = true;
+    pop.hidden = true;
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function flash(msg){ err.textContent = msg; err.hidden = false; }
+
+  function valid(id){
+    if (id==='days'){ var d=+val('trip_duration_days'); if(!(d>=1&&d<=30)){ flash('Enter a trip length between 1 and 30 days.'); return false; } }
+    if (id==='month'){ if(!val('travel_month')){ flash('Pick your month — it shapes everything after it.'); return false; } }
+    if (id==='budget'){ var b=+val('budget_total_eur'); if(!(b>0)){ flash('Enter your total budget per person.'); return false; } }
+    if (id==='interests'){ if(checkedInterests().length<1){ flash('Pick at least one.'); return false; } }
+    return true;
+  }
+
+  /* interest priority ranking */
+  var rankOrder = [];
+  function labelFor(v){
+    var box = document.querySelector('input[data-interest="'+v+'"]');
+    return box ? box.parentNode.textContent.replace('ⓘ','').trim() : v;
+  }
+  function toggleRank(v){
+    var i = rankOrder.indexOf(v);
+    if(i>-1) rankOrder.splice(i, 1); else rankOrder.push(v);
+    renderRank();
+  }
+  function renderRank(){
+    var checked = checkedInterests();
+    rankOrder = rankOrder.filter(function(v){ return checked.indexOf(v)>-1; });
+    var box = document.getElementById('rank-list'); if(!box) return;
+    box.innerHTML = '';
+    checked.forEach(function(v){
+      var pos = rankOrder.indexOf(v);
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'rank-chip' + (pos > -1 ? ' ranked' : '');
+      var badge = document.createElement('span'); badge.className = 'rank-badge';
+      badge.textContent = pos > -1 ? (pos + 1) : '';
+      var label = document.createElement('span'); label.textContent = labelFor(v);
+      chip.appendChild(badge); chip.appendChild(label);
+      chip.addEventListener('click', function(){ toggleRank(v); });
+      box.appendChild(chip);
+    });
+    document.getElementById('interest_priority').value = rankOrder.join(',');
+  }
+
+  next.addEventListener('click', function(){
+    if(!valid(current)) return;
+    var list = active(), idx = list.findIndex(function(s){ return s.id===current; });
+    if(idx < list.length-1) show(list[idx+1].id);
+  });
+  back.addEventListener('click', function(){
+    var list = active(), idx = list.findIndex(function(s){ return s.id===current; });
+    if(idx>0) show(list[idx-1].id);
+  });
+
+  // africa_before drives the legacy namibia_before field (returning visitors get depth)
+  var fAfrica = document.getElementById('f-africa');
+  if(fAfrica) fAfrica.addEventListener('change', function(){
+    document.getElementById('f-before').value = fAfrica.value === 'know_namibia' ? 'returning' : 'first-time';
+  });
+
+  // Interest cap scales with trip length: longer trips can pick more (up to 5).
+  function maxInterests(){ var d = +val('trip_duration_days'); return d >= 12 ? 5 : (d >= 8 ? 4 : 3); }
+  function syncInterestCap(){
+    var max = maxInterests();
+    var atMax = checkedInterests().length >= max;
+    interestBoxes().forEach(function(x){ x.disabled = atMax && !x.checked; });
+    var sub = document.getElementById('interest-sub');
+    if(sub) sub.textContent = 'Pick up to ' + max + '. Each opens a couple of sharper questions; your #1 goes first.';
+    if(hint){ hint.textContent = "That's your " + max + ", uncheck one to swap."; hint.style.display = atMax ? 'block' : 'none'; }
+  }
+  interestBoxes().forEach(function(b){ b.addEventListener('change', syncInterestCap); });
+
+  // Enter advances instead of submitting early.
+  document.querySelector('form.planner').addEventListener('keydown', function(e){
+    if(e.key==='Enter' && current!=='finish' && e.target !== wishInput){ e.preventDefault(); next.click(); }
+  });
+
+  show('q0');
+})();
+</script>
+{% endblock %}
